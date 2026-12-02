@@ -1,6 +1,6 @@
 """After Dark blur: a photo of the café turned into the soft, grainy ground of a post.
 
-    python3 ad_blur.py photo.jpg [out.jpg] [--size post|story] [--blur 1.0] [--grain 1.0]
+    python3 ad_blur.py photo.jpg [out.jpg] [--size post|story] [--blur 0.7] [--grain 1.0]
 
 Needs Python 3 and Pillow (pip install pillow). Nothing else.
 - crops the photo to 4:5 (post, 1080 x 1350) or 9:16 (story, 1080 x 1920) from the centre
@@ -8,12 +8,12 @@ Needs Python 3 and Pillow (pip install pillow). Nothing else.
 - lifts colour slightly, then lays a fine monochrome film grain over it
 --style soft   (default) the soft blur of the Thanksgiving posts
 --style streak lights pulled into horizontal streaks, the "Book your Holiday Party" look
---blur and --grain scale the effect (1.0 = the look of the published posts).
+--blur and --grain scale the effect. Default blur 0.7 (since 2 Dec 2026): the room stays recognisable. 1.0 = the heavier blur of the first published posts.
 """
 import sys, random
 from PIL import Image, ImageFilter, ImageEnhance, ImageChops
 
-def ad_blur(src, out=None, size='post', blur=1.0, grain=1.0, seed=7, style='soft'):
+def ad_blur(src, out=None, size='post', blur=0.7, grain=1.0, seed=7, style='soft'):
     W, H = (1080, 1350) if size == 'post' else (1080, 1920)
     im = Image.open(src).convert('RGB')
     s = max(W / im.width, H / im.height)
@@ -52,4 +52,4 @@ if __name__ == '__main__':
             kw[a[2:]] = argv[i + 1]
             if argv[i + 1] in args: args.remove(argv[i + 1])
     print(ad_blur(args[0], args[1] if len(args) > 1 else None, kw.get('size', 'post'),
-                  float(kw.get('blur', 1)), float(kw.get('grain', 1)), style=kw.get('style', 'soft')))
+                  float(kw.get('blur', 0.7)), float(kw.get('grain', 1)), style=kw.get('style', 'soft')))

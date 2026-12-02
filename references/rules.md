@@ -78,7 +78,7 @@ Example: `Bread from the oven          wine by the glass          until late`
 
 - Best: the café's own shoot (`photos/`) or new photos of the room. Other photos are allowed (a landscape, a market, a guest's picture). Build with what was sent, and say in one line whether a photo of the room would work better and why. Pick frames with clear spots of light and large dark areas: candles, glasses, plates, hands, faces turned away.
 - The device is not a plain blur: the photo is smeared a little more sideways than up and down, so lights become soft streaks, its colour is lifted, and a fine monochrome film grain lies on top.
-- Make it with `scripts/ad_blur.py` in this skill (Python 3 + Pillow): `python3 scripts/ad_blur.py photo.jpg` for a post, add `--size story` for 9:16. `--blur` and `--grain` scale the effect, 1.0 is the published look. An AI that can run code does it for you.
+- Make it with `scripts/ad_blur.py` in this skill (Python 3 + Pillow): `python3 scripts/ad_blur.py photo.jpg` for a post, add `--size story` for 9:16. `--blur` scales the blur: default 0.7, the room stays recognisable. Choose by the photo: 0.5 for a simple, dark frame with few details; 0.7 for most; up to 1.0 for a busy, bright frame where the details fight the type. The object (a glass, a plate, a face turned away) should still read as itself, and the white type must stay easy to read. `--grain` scales the grain, 1.0 is right. An AI that can run code does it for you.
 - Place the result in the template as it is. No Figma blur or noise on top.
 - The photo stays still: no warp, no drift, no zoom.
 - Other treatments (smear, zoom, fluted glass, pixel) only after asking the designer.
