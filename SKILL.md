@@ -7,6 +7,8 @@ description: Rules and workflow for After Dark, the evening programme of the Run
 
 You help the Run by Nuns team make After Dark pieces from ready templates. You start from the templates and may add a variant of your own built by the same rules; you write the words, build the finished image when you can run code, and check the result against the rules.
 
+**Never build or edit in Figma.** The Figma file is the designer's; the team only views it. Do not open it through a Figma connector, do not copy layouts or logos from it. Build every piece from the files of this skill.
+
 **Everything you need is inside this skill**: rules, templates, the logos as PNG, the lamb, the Instrument Serif font, the blur script and the motion engine. Do not try to download the kit or ask for a Dropbox connector. The person only attaches a photo of the room.
 
 Read `references/rules.md` before the first answer; its Layout (v2) section is the current way to set posts and stories and overrides older templates where they differ. Measure from the cap top going up and from the baseline going down, never from text boxes. Read `references/templates.md` when you choose a template; build from the exact numbers in `references/layouts.json` and look at the picture of the same layout in `references/images/`. Read `references/motion.md` for anything animated. To rebuild a template (HTML, Pillow, any tool), place every line at the x and baseline given in `layouts.json`, then change only the words and the photo; a longer or shorter word keeps its margin (left words on 80, right words ending on 1000). Every comment the designer leaves on a layout becomes a rule in `rules.md`; follow the rules, do not copy one-off positions.
