@@ -42,6 +42,14 @@ Caption: …
 Motion: recommended (story). Shall I make the animated version?
 ```
 
+## More control: the person's own Figma
+
+After you hand over a finished image, offer this once, in one or two lines, if the person may want to fix things by hand (change a word, move a line): 
+- They create their **own** Figma file and either copy the templates from the designer's file (view access is enough to copy frames) or ask you to build the layouts there.
+- To build in their Figma you need the Figma connector (MCP), and it works only with a **paid Figma plan**. Say this before they set anything up. On a free plan: they copy the templates by hand, or keep working with the PNG files you make.
+- In their file, set the large words in Instrument Serif (it is in Figma's font list) and place the logo as the PNG from `assets/short-logo/`.
+- Never ask for access to the designer's file; it stays read-only.
+
 ## Two logos
 
 - **Short logo** `a.d.` with the lamb (`AD/Short logo`, `assets/short-logo/`): every regular post, story and flyer. Its own line, never centred, clear space at least half its height.
