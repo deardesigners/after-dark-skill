@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>After Dark · Thanksgiving Supper · animated poster</title>
+<style>
+@font-face { font-family: 'Instrument Serif'; src: url('assets/InstrumentSerif-Regular.ttf'); }
+@font-face { font-family: 'CoFo Gothic'; src: local('CoFo Gothic'), local('CoFoGothic-Regular'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #111; overflow: hidden; }
+/* The poster is always laid out at its Figma size, 1520 × 1900, and scaled to fit the window. */
+#poster {
+  position: absolute; left: 0; top: 0; width: 1520px; height: 1900px; overflow: hidden;
+  transform-origin: 0 0; background: #000;
+  color: #fff; font-family: 'Instrument Serif', serif; -webkit-font-smoothing: antialiased;
+}
+#cam { position: absolute; inset: 0; }
+/* The blurred frame from Figma — what the poster opens on. It does not move:
+   it only thins out as the photograph underneath comes into focus. */
+#bg { position: absolute; inset: -4%; background: url('assets/bg.jpg') center / cover; will-change: transform, opacity; }
+/* Under the blur: the photograph itself. It starts out of focus and is pulled
+   in, a notch per beat, as the words land. */
+#photo {
+  position: absolute; inset: -4%; background: url('assets/photo.jpg') center / cover;
+  will-change: filter, transform;
+}
+#scrim { position: absolute; inset: -40px; background: #000; pointer-events: none; }   /* keeps white type readable on the sharp photo */
+#grain { position: absolute; inset: -40px; background: url('assets/grain.png'); mix-blend-mode: overlay; opacity: 0.42; pointer-events: none; }
+#nav { position: fixed; left: 14px; bottom: 12px; display: flex; gap: 6px; font: 13px/1 -apple-system, 'Helvetica Neue', sans-serif; z-index: 5; }
+#nav a { color: #bbb; text-decoration: none; padding: 7px 11px; border: 1px solid #444; border-radius: 999px; }
+#nav a.on { color: #111; background: #F2F0EB; border-color: #F2F0EB; }
+.piece { position: absolute; will-change: transform, opacity; }
+.text { white-space: pre; text-align: center; }
+/* one unit of text — a word or a single character. .u is placed and (for
+   "rise") clips; .in is what moves. */
+.u { position: absolute; display: block; white-space: pre; }
+.u .in { display: block; will-change: transform, opacity; }
+.u.clip { clip-path: inset(-0.32em -0.3em -0.32em -0.3em); }
+.ref { visibility: hidden; }
+#lamb canvas, #mark img { width: 100%; height: 100%; display: block; }
+/* Discs and their labels are separate layers: the discs overlap, and every
+   label has to stay on top of every disc. Both move together. */
+.dot { position: absolute; border-radius: 50%; will-change: transform, opacity; }
+.dot.disc { background: #F2F0EB; }
+.dot.label { color: #000; display: flex; align-items: center; justify-content: center; line-height: 1.04; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<nav id="nav"><a href="?v=b" data-v="b">B</a><a href="?v=c" data-v="c">C · reservation</a></nav>
+<div id="poster"><div id="cam">
+  <div id="photo"></div>
+  <div id="bg"></div>
+  <div id="scrim"></div>
+  <div id="grain"></div>
+  <div class="piece" id="mark"><img src="assets/logotype-white.svg" alt="run by nuns"></div>
+  <div class="piece" id="lamb"><canvas width="312" height="320"></canvas></div>
+</div></div>
+<script>
+/* ─────────────────────────────────────────────────────────
+ * ANIMATION STORYBOARD                       (seconds)
+ *
+ * Short and overlapping: the whole poster is built in about two seconds,
+ * several pieces arriving at once, then it holds to be read.
+ *
+ *   slam    the wordmark and "Thanksgiving" hit the page (the frame itself never shakes)
+ *   develop the lamb comes out of a blur, turning — no fall, no bounce
+ *   slide   "after" and "dark" shoot in from the two sides and stop at the lamb
+ *   type    the date is typed, character by character
+ *   rise    "Nov, 26", "from 19:00", "Supper" come up from behind an edge
+ *   track   "Via Ezio 21" closes in from wide letter-spacing
+ *   pop     the reservation dots grow in one after another, then stay still
+ *
+ *  B · lamb line above the wordmark           loop 4.5
+ *    0.15 lamb develops · 0.25 after / dark slide · 0.45 wordmark slam   (the lock-up, top of the page)
+ *    0.80 Nov, 26 rise
+ *    1.10 Thanksgiving slam · 1.28 Supper rise
+ *    1.55 Via Ezio 21 track
+ *
+ *  C · with the date and "by reservation"     loop 5.5
+ *    0.15 wordmark slam · 0.20 lamb develops · 0.35 after / dark slide
+ *    0.70 Tuesday, 1 December, type
+ *    1.00 from / 19:00 rise · 1.05 dots pop (by · res · er · vati · on)
+ *    1.55 Thanksgiving slam · 1.73 Supper rise
+ *    2.00 Via Ezio 21 track
+ *
+ *  Behind it the photograph starts as a still blur and snaps one notch into
+ *  focus on every hit: see BG below.
+ *  Type is set larger and with looser leading than the Figma frames
+ *  (slogan 222 → 250, leading 0.84–0.9 → 0.92–0.96, date 100 → 112).
+ * ───────────────────────────────────────────────────────── */
+
+const Q = new URLSearchParams(location.search);
+const V = ['b', 'c', 'd', 's', 'p'].includes(Q.get('v')) ? Q.get('v') : 'b';
+const MANUAL = Q.has('manual');                 // frames are driven from outside (render.mjs)
+
+/* ── how each gesture behaves ── */
+const FX = {
+  slam:  { duration: 0.14, from: 1.38, press: 0.955, pressAt: 0.68 },   // ease-IN to contact, tiny recoil
+  block: { duration: 0.20, from: 1.40 },                                // the wordmark: same slam, a touch longer
+  rise:  { duration: 0.36 },                                            // out-expo, from below the clip edge
+  slide: { duration: 0.30, distance: 300 },                             // px, out-expo
+  develop: { duration: 0.50, blur: 18, from: 0.92 },                    // the lamb: out of a blur, slightly growing
+  type:  { every: 0.016 },                                              // s per character
+  track: { duration: 0.55, spread: 1.9 },                               // letters start this many times farther from the centre
+};
+const LAMB = { fps: 24, frames: 121 };
+const DOTS = { pop: 0.42, overshoot: 2.2, every: 0.07 };   // growing from nothing, past size, settling; delay between dots
+/* The background is a reveal, in step with the type. It opens on the still,
+   abstract blur from the Figma frame. Every hit — each piece landing — snaps
+   the photograph underneath one notch into focus, the big slam most of all,
+   until the table, the glasses and the plates read clearly. In the last half
+   second it lets go again, so the loop closes on the frame it opened on. */
+const BG = {
+  blur: 54,            // px — how far out of focus the photograph starts
+  step: 0.24,          // s — one notch of focus, out-expo: quick, so it reads as a hit
+  kickWeight: 3,       // the big slam counts for this many ordinary beats
+  release: 0.5,        // s before the loop point when it all softens again
+  scrim: [0.10, 0.36], // black over the photo: at full blur → in full focus
+  zoom: [1.06, 1.0],   // the photograph settles back as it sharpens
+  grainFps: 12,        // the grain jumps this often, like film
+};
+
+const seg = (t, at, fx = 'slam', opt = {}) => ({ t, at, fx, ...opt });
+const gap = (n) => ({ t: ' '.repeat(n) });
+
+/* "by reservation" dots: Figma positions, spread ×1.3 around their own
+   centre (×1.42 across) so the larger dots and letters have room. */
+const DOT = { size: 92, font: 46 };
+const dotAt = (x, y) => [743.8 + (x + 32.5 - 745.5) * 1.42 - DOT.size / 2, 672 + (y + 32.5 - 703.5) * 1.3 - DOT.size / 2];
+
+/* Sub-logo positions are straight from the Figma frames (px at 1520 × 1900);
+   the slogan, date and sign-off are set larger and re-centred on the same axis. */
+const VARIANTS = {
+  b: {
+    loop: 4.5,
+    photo: 'assets/photo.jpg', bg: 'assets/bg.jpg',            // ADL_2796, with the blurred frame from Figma
+    lock: { box: [462, 70, 596], lamb: 0.15, words: 0.25, mark: 0.45 },
+    kick: 1.10,          // the big hit: the photo takes its largest step into focus here
+    texts: [
+      // 3 lines × 250 × 0.96 = 720 px, centred where the Figma block was (y 950)
+      { box: [0, 590, 1520], size: 250, lh: 0.96, ls: 0, lines: [[seg('Nov,', 0.80, 'rise'), { t: ' ' }, seg('26', 0.86, 'rise')], [seg('Thanksgiving', 1.10, 'slam')], [seg('Supper', 1.28, 'rise')]] },
+      { box: [0, 1722, 1520], size: 82, lh: 1.04, ls: 0, lines: [[seg('Via Ezio 21', 1.55, 'track')]] },
+    ],
+  },
+  c: {
+    loop: 5.5,
+    photo: 'assets/photo-c.jpg', bg: 'assets/bg-c.jpg',        // ADL_2816, blurred here
+    lock: { box: [500, 74, 520], lamb: 0.20, words: 0.35, mark: 0.15 },
+    kick: 1.55,
+    texts: [
+      // date 2 × 112 × 1.06 = 237, gap 70, slogan 2 × 250 × 0.92 = 460 — the block stays centred on y 852
+      { box: [210, 469, 1100], size: 112, lh: 1.06, ls: 0, lines: [[seg('Tuesday, 1 December,', 0.70, 'type')], [seg('from', 1.00, 'rise'), gap(27), seg('19:00', 1.06, 'rise')]] },
+      { box: [0, 776, 1520], size: 250, lh: 0.92, ls: 0, lines: [[seg('Thanksgiving', 1.55, 'slam')]] },
+      // "Supper" is letter-spaced to the width of "Thanksgiving"; fitSpread() works out the spacing after the fonts load
+      { box: [0, 1006, 1520], size: 250, lh: 0.92, ls: 0, fitTo: 'Thanksgiving', lines: [[seg('Supper', 1.73, 'rise')]] },
+      { box: [0, 1722, 1520], size: 82, lh: 1.04, ls: 0, lines: [[seg('Via Ezio 21', 2.00, 'track')]] },
+    ],
+    dots: { at: 1.05, items: [['by', 606, 651], ['res', 679, 666], ['er', 734, 691], ['vati', 779, 651], ['on', 820, 691]].map(([t, x, y]) => [t, ...dotAt(x, y)]) },
+  },
+  /* D · Friday Supper Club — positions straight from the Figma frame 4003:457 (1000 × 1250, × 1.52):
+     every word is its own block, pinned by its left or right edge, all in one size. */
+  d: {
+    loop: 5.5,
+    photo: 'assets/photo-c.jpg', bg: 'assets/bg-c.jpg',        // ADL_2816
+    lock: { box: [530.5, 107.9, 516.8], lamb: 0.20, words: 0.35, mark: 0.15 },
+    kick: 1.40,
+    texts: [
+      { box: [588.2, 588.8, 400], align: 'left', size: 188.93, lh: 0.84, ls: 0, lines: [[seg('3', 0.70, 'rise')]] },
+      { box: [196.5, 777.3, 600], align: 'left', size: 188.93, lh: 0.84, ls: 0, lines: [[seg('Dec,', 0.86, 'rise')]] },
+      { box: [772.3, 777.3, 600], align: 'right', size: 188.93, lh: 0.84, ls: 0, lines: [[seg('Friday', 0.96, 'rise')]] },
+      { box: [196.5, 994.9, 800], align: 'left', size: 188.93, lh: 0.84, ls: 0, lines: [[seg('Supper', 1.40, 'slam')]] },
+      { box: [541.1, 994.9, 800], align: 'right', size: 188.93, lh: 0.84, ls: 0, lines: [[seg('Club', 1.54, 'slam')]] },
+      { box: [0, 1391.3, 1520], size: 54.72, lh: 1.19, ls: 0, font: "'CoFo Gothic', sans-serif", lines: [[seg('One seating, one menu,', 1.85, 'type')], [seg('a chef in residence.', 2.25, 'type')]] },
+      { box: [0, 1725.2, 1520], size: 74.48, lh: 1.306, ls: 0, lines: [[seg('Via Ezio 21', 2.55, 'track')]] },
+    ],
+  },
+  /* S · Thanksgiving Supper as a story / reel, 1080 × 1920 — positions straight from the Figma frame 4111:81
+     as Ivan left it on 25 Nov 2026 (type 123.2, Thursday): every word pinned by its left or right edge. */
+  s: {
+    loop: 6, size: [1080, 1920],   // 6 s: the sharp photograph holds about a second (Ivan asked for one second less than the 7 s take)
+    // Ivan, 25 Nov 2026: the change from blur to focus and back should be smoother. Here the photograph does not
+    // snap on the beats: it comes into focus in one slow ease, holds, and eases back out before the loop point.
+    focus: { in: [0.2, 3.0], out: 1.9 },
+    photo: 'assets/photo.jpg', bg: 'assets/bg.jpg',            // ADL_2796
+    lock: { box: [317.7, 117.3, 430], lamb: 0.20, words: 0.35, mark: 0.15 },
+    kick: 1.45,
+    texts: [
+      { box: [104, 542, 400], align: 'left', size: 123.215, lh: 0.84, ls: 0, lines: [[seg('Nov,', 0.70, 'rise')]] },
+      { box: [375.2, 542, 300], align: 'left', size: 123.215, lh: 0.84, ls: 0, lines: [[seg('26', 0.78, 'rise')]] },
+      { box: [195.4, 1317.6, 800], align: 'right', size: 123.215, lh: 0.84, ls: 0, lines: [[seg('Thursday', 1.10, 'rise')]] },
+      { box: [104, 1442.7, 960], align: 'left', size: 123.215, lh: 0.84, ls: 0, lines: [[seg('Thanksgiving', 1.45, 'slam'), { t: ' ' }, seg('Supper', 1.59, 'slam')]] },
+      { box: [0, 1717.3, 1065.8], size: 61.94, lh: 1.308, ls: 0, lines: [[seg('Via Ezio 21', 2.05, 'track')]] },
+    ],
+  },
+  /* P · the same piece as a post, 1080 × 1350 — positions from the Figma frame 4119:81 as Ivan left it on 25 Nov 2026.
+     Same movement and timing as S. */
+  p: {
+    loop: 6, size: [1080, 1350],
+    focus: { in: [0.2, 3.0], out: 1.9 },
+    photo: 'assets/photo.jpg', bg: 'assets/bg.jpg',            // ADL_2796
+    lock: { box: [356.4, 76.68, 367.2], lamb: 0.20, words: 0.35, mark: 0.15 },
+    kick: 1.45,
+    texts: [
+      { box: [173.88, 450.07, 400], align: 'left', size: 105.276, lh: 0.84, ls: 0, lines: [[seg('Nov,', 0.70, 'rise')]] },
+      { box: [405.54, 450.07, 300], align: 'left', size: 105.276, lh: 0.84, ls: 0, lines: [[seg('26', 0.78, 'rise')]] },
+      { box: [135.88, 894.65, 800], align: 'right', size: 105.276, lh: 0.84, ls: 0, lines: [[seg('Thursday', 1.10, 'rise')]] },
+      { box: [173.88, 999.0, 880], align: 'left', size: 105.276, lh: 0.84, ls: 0, lines: [[seg('Thanksgiving', 1.45, 'slam'), { t: ' ' }, seg('Supper', 1.59, 'slam')]] },
+      { box: [0, 1201.8, 1080.4], size: 52.92, lh: 1.304, ls: 0, lines: [[seg('Via Ezio 21', 2.05, 'track')]] },
+    ],
+  },
+};
+/* THE LOCK-UP, as drawn in Figma (node 3863:347, 478 × 269.2) — the same on every piece:
+   "after" and "dark" stand on the outer edges of the wordmark, so the line is as wide as
+   "run by nuns"; the gap between them is where the lamb lives, and it never leaves it; the serif
+   is sized so the f is as tall as the r (62.5 px Instrument Serif on a 478 px lock-up).
+   Each variant only says where the lock-up goes and how wide it is: lock.box = [x, y, width]. */
+const LOCK = { w: 478, lamb: [156.8, 0, 167.7, 171.5], mark: [3.4, 181.1, 474.5, 88.03], text: { top: 86.2, size: 62.5, lh: 1.04 } };
+for (const v of Object.values(VARIANTS)) {
+  const [x, y, w] = v.lock.box, k = w / LOCK.w;
+  v.mark = { box: [x + LOCK.mark[0] * k, y + LOCK.mark[1] * k, LOCK.mark[2] * k, LOCK.mark[3] * k], at: v.lock.mark };
+  v.lamb = { box: [x + LOCK.lamb[0] * k, y + LOCK.lamb[1] * k, LOCK.lamb[2] * k, LOCK.lamb[3] * k], at: v.lock.lamb };
+  const t = { box: [x, y + LOCK.text.top * k, w], size: LOCK.text.size * k, lh: LOCK.text.lh, ls: 0 };
+  v.texts.unshift({ ...t, align: 'left', lines: [[seg('after', v.lock.words, 'slideL')]] },
+                  { ...t, align: 'right', lines: [[seg('dark', v.lock.words, 'slideR')]] });
+}
+const CFG = VARIANTS[V];
+const [PW, PH] = CFG.size || [1520, 1900];     // the page: 4:5 posters by default, a variant may set its own
+window.SIZE = [PW, PH];
+
+/* ── easing ── */
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const outExpo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
+const outCubic = (p) => 1 - Math.pow(1 - p, 3);
+const inCubic = (p) => p * p * p;
+const outBack = (p, s) => 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2);
+// A slam, not a settle: accelerate INTO the page (ease-in), stop dead just
+// under size, spring back to 1. Ease-out would spend the hit drifting to rest.
+function slamScale(p, o) {
+  if (p <= 0) return o.from;
+  if (p >= 1) return 1;
+  const at = o.pressAt ?? FX.slam.pressAt, press = o.press ?? FX.slam.press;
+  if (p < at) return o.from + (press - o.from) * inCubic(p / at);
+  return press + (1 - press) * outCubic((p - at) / (1 - at));
+}
+
+/* ── build ── */
+const $ = (id) => document.getElementById(id);
+const cam = $('cam');
+const units = [];     // { el, inner, at, fx, ... } — one per word or character
+const dots = [];      // { el, i }
+
+function addUnit(host, text, rect, hostBox, scale, extra) {
+  const el = document.createElement('span');
+  el.className = 'u';
+  const inner = document.createElement('span');
+  inner.className = 'in';
+  inner.textContent = text;
+  el.appendChild(inner);
+  el.style.left = `${(rect.left - hostBox.left) / scale}px`;
+  el.style.top = `${(rect.top - hostBox.top) / scale}px`;
+  host.appendChild(el);
+  const u = { el, inner, text, x: (rect.left - hostBox.left) / scale, w: rect.width / scale, ...extra };
+  units.push(u);
+  return u;
+}
+
+/* Lay the text out normally once, read where every word (or character) falls,
+   then place each on its own — so spacing and centring stay exactly as set. */
+function fitSpread(cfg) {
+  const m = document.createElement('span');
+  Object.assign(m.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'nowrap', fontFamily: "'Instrument Serif'", fontSize: `${cfg.size}px` });
+  document.body.appendChild(m);
+  const word = cfg.lines[0][0].t;
+  m.textContent = cfg.fitTo; const target = m.offsetWidth;
+  m.textContent = word; const own = m.offsetWidth;
+  m.remove();
+  const ls = (target - own) / (word.length - 1);          // px between letters
+  cfg.ls = ls / cfg.size;
+  cfg.box = [cfg.box[0] + ls / 2, cfg.box[1], cfg.box[2]];  // CSS adds the spacing after the last letter too
+}
+
+function buildText(cfg) {
+  if (cfg.fitTo) fitSpread(cfg);
+  const [x, y, w] = cfg.box;
+  const host = document.createElement('div');
+  host.className = 'piece text';
+  Object.assign(host.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, fontSize: `${cfg.size}px`, lineHeight: cfg.lh, letterSpacing: `${cfg.ls}em`, textAlign: cfg.align || 'center' });
+  if (cfg.font) host.style.fontFamily = cfg.font;
+  cam.appendChild(host);
+  const ref = document.createElement('div');
+  ref.className = 'ref';
+  ref.textContent = cfg.lines.map((l) => l.map((s) => s.t).join('')).join('\n');
+  host.appendChild(ref);
+  const hostBox = host.getBoundingClientRect();
+  const scale = hostBox.width / host.offsetWidth;          // the poster may be scaled to fit the window
+  const node = ref.firstChild, range = document.createRange();
+  const rectOf = (a, b) => { range.setStart(node, a); range.setEnd(node, b); return range.getBoundingClientRect(); };
+  let i = 0;
+  for (const line of cfg.lines) {
+    for (const s of line) {
+      if (s.fx === 'type' || s.fx === 'track') {
+        // character by character; "track" also needs the centre of the whole phrase
+        const whole = rectOf(i, i + s.t.length);
+        const cx = (whole.left + whole.width / 2 - hostBox.left) / scale;
+        let n = 0;
+        [...s.t].forEach((ch, k) => {
+          if (!ch.trim()) return;
+          addUnit(host, ch, rectOf(i + k, i + k + 1), hostBox, scale, { fx: s.fx, at: s.fx === 'type' ? s.at + n * FX.type.every : s.at, cx });
+          n++;
+        });
+      } else if (s.fx) {
+        // word by word: each word arrives as a single piece
+        for (const m of s.t.matchAll(/\S+/g)) {
+          const u = addUnit(host, m[0], rectOf(i + m.index, i + m.index + m[0].length), hostBox, scale, { fx: s.fx, at: s.at });
+          if (s.fx === 'rise') u.el.classList.add('clip');
+        }
+      }
+      i += s.t.length;
+    }
+    i += 1;   // the newline
+  }
+  host.style.height = `${ref.offsetHeight}px`;
+  ref.remove();
+}
+
+function buildDots(cfg) {
+  const make = (cls, i, x, y, label) => {
+    const el = document.createElement('div');
+    el.className = `dot ${cls}`;
+    if (label) el.textContent = label;
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${DOT.size}px`, height: `${DOT.size}px`, fontSize: `${DOT.font}px` });
+    el.style.transformOrigin = '50% 100%';        // they grow from, and land on, their base
+    cam.appendChild(el);
+    dots.push({ el, i });
+  };
+  cfg.items.forEach(([, x, y], i) => make('disc', i, x, y));
+  cfg.items.forEach(([label, x, y], i) => make('label', i, x, y, label));
+}
+
+const lambFrames = [];
+function preloadLamb() {
+  return Promise.all(Array.from({ length: LAMB.frames }, (_, i) => new Promise((res) => {
+    const im = new Image();
+    im.onload = im.onerror = res;
+    im.src = `assets/lamb/${String(i + 1).padStart(3, '0')}.png`;
+    lambFrames[i] = im;
+  })));
+}
+
+function fit() {
+  if (MANUAL) return;
+  const s = Math.min(innerWidth / PW, innerHeight / PH);
+  $('poster').style.transform = `translate(${(innerWidth - PW * s) / 2}px, ${(innerHeight - PH * s) / 2}px) scale(${s})`;
+}
+
+/* ── one frame ── */
+function unitFrame(u, t) {
+  const dt = t - u.at, s = u.inner.style;
+  if (dt <= 0) { s.opacity = 0; return; }
+  s.opacity = 1;                                              // no fades: it is there or it is not
+  switch (u.fx) {
+    case 'slam':
+      s.transform = `scale(${slamScale(clamp01(dt / FX.slam.duration), FX.slam)})`;
+      break;
+    case 'rise':
+      s.transform = `translateY(${(1 - outExpo(clamp01(dt / FX.rise.duration))) * 1.45}em)`;
+      break;
+    case 'slideL': case 'slideR': {
+      const p = clamp01(dt / FX.slide.duration);
+      s.transform = `translateX(${(u.fx === 'slideL' ? -1 : 1) * (1 - outExpo(p)) * FX.slide.distance}px)`;
+      s.opacity = clamp01(p * 5);                             // only so it does not pop in mid-air
+      break;
+    }
+    case 'type':
+      s.transform = 'none';
+      break;
+    case 'track': {
+      const p = clamp01(dt / FX.track.duration), e = outExpo(p);
+      s.transform = `translateX(${(u.x + u.w / 2 - u.cx) * (FX.track.spread - 1) * (1 - e)}px)`;
+      s.opacity = clamp01(p * 4);
+      break;
+    }
+  }
+}
+
+function lambFrame(t) {
+  const el = $('lamb'), dt = t - CFG.lamb.at;
+  // drawn to a canvas, not swapped as <img src>: the frame is on screen the moment this returns
+  const g = el.firstElementChild.getContext('2d');
+  g.clearRect(0, 0, 312, 320);
+  g.drawImage(lambFrames[Math.floor(t * LAMB.fps) % LAMB.frames], 0, 0);
+  if (dt <= 0) { el.style.opacity = 0; return; }
+  const p = clamp01(dt / FX.develop.duration), e = outCubic(p);
+  el.style.opacity = e;
+  el.style.filter = p < 1 ? `blur(${(FX.develop.blur * (1 - e)).toFixed(2)}px)` : 'none';
+  el.style.transform = `scale(${(FX.develop.from + (1 - FX.develop.from) * e).toFixed(4)})`;
+}
+
+function dotFrame(d, t) {
+  const c = CFG.dots;
+  const p = (t - (c.at + d.i * DOTS.every)) / DOTS.pop;
+  if (p <= 0) { d.el.style.opacity = 0; return; }
+  d.el.style.opacity = 1;
+  d.el.style.transform = `scale(${p < 1 ? Math.max(0, outBack(p, DOTS.overshoot)) : 1})`;
+}
+
+let beats = [];   // [time, weight] — filled in init from everything that lands
+const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function focusLevel(t) {
+  if (CFG.focus) {     // one continuous pull instead of notches
+    const [a, b] = CFG.focus.in;
+    return inOut(clamp01((t - a) / (b - a))) * (1 - inOut(clamp01((t - (CFG.loop - CFG.focus.out)) / CFG.focus.out)));
+  }
+  let sum = 0, total = 0;
+  for (const [at, w] of beats) { total += w; sum += w * outExpo(clamp01((t - at) / BG.step)); }
+  let level = total ? sum / total : 0;
+  const out = (t - (CFG.loop - BG.release)) / BG.release;
+  if (out > 0) level *= 1 - inCubic(clamp01(out));
+  return level;
+}
+
+function bgFrame(t) {
+  const level = focusLevel(t), soft = 1 - level;
+  // the photograph: out of focus → in focus, easing back from a slightly closer crop
+  const z = BG.zoom[0] + (BG.zoom[1] - BG.zoom[0]) * level;
+  $('photo').style.filter = soft > 0.004 ? `blur(${(BG.blur * soft).toFixed(2)}px)` : 'none';
+  $('photo').style.transform = `scale(${z.toFixed(4)})`;
+  // the still blur on top of it thins out as the photograph comes through
+  $('bg').style.opacity = Math.pow(soft, 1.35).toFixed(4);
+  $('bg').style.transform = `scale(${z.toFixed(4)})`;
+  $('scrim').style.opacity = (BG.scrim[0] + (BG.scrim[1] - BG.scrim[0]) * level).toFixed(4);
+  const f = Math.floor(t * BG.grainFps);                                  // same frame → same grain
+  $('grain').style.backgroundPosition = `${(f * 197) % 512}px ${(f * 331) % 512}px`;
+}
+
+function setTime(t) {
+  t = ((t % CFG.loop) + CFG.loop) % CFG.loop;
+  bgFrame(t);
+  const m = $('mark'), mp = (t - CFG.mark.at) / FX.block.duration;
+  m.style.opacity = mp > 0 ? 1 : 0;
+  m.style.transform = `scale(${slamScale(clamp01(mp), FX.block)})`;
+  lambFrame(t);
+  for (const u of units) unitFrame(u, t);
+  for (const d of dots) dotFrame(d, t);
+}
+window.setTime = setTime;
+window.LOOP = CFG.loop;
+
+const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+
+async function init() {
+  if (MANUAL) $('nav').remove();
+  else document.querySelector(`#nav a[data-v="${V}"]`).classList.add('on');
+  Object.assign($('poster').style, { width: `${PW}px`, height: `${PH}px` });
+  place($('mark'), CFG.mark.box);
+  place($('lamb'), CFG.lamb.box);
+  fit();
+  // each variant has its own photograph
+  $('photo').style.backgroundImage = `url('${CFG.photo}')`;
+  $('bg').style.backgroundImage = `url('${CFG.bg}')`;
+  const pic = (src) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = src; });
+  await Promise.all([document.fonts.load("222px 'Instrument Serif'"), document.fonts.load("54px 'CoFo Gothic'"), preloadLamb(), pic(CFG.photo), pic(CFG.bg)]);
+  await document.fonts.ready;
+  CFG.texts.forEach(buildText);
+  if (CFG.dots) buildDots(CFG.dots);
+  // every landing is a beat for the background; several units landing together count once
+  const times = new Set([CFG.mark.at, CFG.lamb.at, ...units.filter((u) => u.fx !== 'type').map((u) => u.at)]);
+  for (const cfg of CFG.texts) for (const line of cfg.lines) for (const sg of line) if (sg.fx === 'type') times.add(sg.at);
+  if (CFG.dots) times.add(CFG.dots.at);
+  beats = [...times].sort((x, y) => x - y).map((at) => [at, at === CFG.kick ? BG.kickWeight : 1]);
+  setTime(0);
+  window.ready = true;
+  if (!MANUAL) {
+    addEventListener('resize', fit);
+    const t0 = performance.now();
+    const tick = (now) => { setTime((now - t0) / 1000); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+}
+init();
+</script>
+</body>
+</html>

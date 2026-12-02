@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<rect width="100%" height="100%" fill="#3a3633"/>
+<g stroke="#e0402f" stroke-width="1" fill="none" opacity="0.5"><line x1="80" y1="0" x2="80" y2="1350"/><line x1="1000" y1="0" x2="1000" y2="1350"/><line x1="540" y1="0" x2="540" y2="1350"/></g>
+<text x="80" y="249" font-family="Instrument Serif" font-size="100" fill="#fff">Wednesday,</text>
+<text x="641" y="249" font-family="Instrument Serif" font-size="100" fill="#fff">December,</text>
+<text x="540" y="359" font-family="Instrument Serif" font-size="100" fill="#fff">9</text>
+<text x="80" y="469" font-family="Instrument Serif" font-size="100" fill="#fff">from</text>
+<text x="821" y="469" font-family="Instrument Serif" font-size="100" fill="#fff">19:00</text>
+<text x="80" y="722" font-family="Instrument Serif" font-size="240" fill="#fff">Clay</text>
+<text x="548" y="722" font-family="Instrument Serif" font-size="240" fill="#fff">Night</text>
+<image href="../../assets/short-logo/short-logo-white-stand.png" x="579" y="1040" width="216" height="130"/>
+<text x="80" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">Aprons on</text>
+<text x="474" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">clay out</text>
+<text x="837" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">a glass after</text>
+</svg>

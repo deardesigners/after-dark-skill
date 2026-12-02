@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1523" viewBox="0 0 1080 1523">
+<rect width="100%" height="100%" fill="#e04a32"/>
+<g stroke="#e0402f" stroke-width="1" fill="none" opacity="0.5"><line x1="80" y1="0" x2="80" y2="1523"/><line x1="1000" y1="0" x2="1000" y2="1523"/><line x1="540" y1="0" x2="540" y2="1523"/></g>
+<text x="742" y="362" font-family="Instrument Serif" font-size="240" fill="#000">Sip</text>
+<text x="80" y="602" font-family="Instrument Serif" font-size="240" fill="#000">Paint &amp;</text>
+<text x="80" y="759" font-family="Instrument Serif" font-size="100" fill="#000">Wednesday,</text>
+<text x="641" y="759" font-family="Instrument Serif" font-size="100" fill="#000">December,</text>
+<text x="540" y="869" font-family="Instrument Serif" font-size="100" fill="#000">2</text>
+<text x="80" y="979" font-family="Instrument Serif" font-size="100" fill="#000">from</text>
+<text x="821" y="979" font-family="Instrument Serif" font-size="100" fill="#000">19:00</text>
+<image href="../../assets/short-logo/short-logo-black-stand.png" x="233" y="1160" width="216" height="130"/>
+<text x="540.0" y="1426" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#000">Via Ezio 21</text>
+</svg>

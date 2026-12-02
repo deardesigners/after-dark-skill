@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<rect width="100%" height="100%" fill="#2b2926"/>
+<g stroke="#e0402f" stroke-width="1" fill="none" opacity="0.5"><line x1="80" y1="0" x2="80" y2="1350"/><line x1="1000" y1="0" x2="1000" y2="1350"/><line x1="540" y1="0" x2="540" y2="1350"/></g>
+<image href="../../assets/short-logo/short-logo-white-front.png" x="233" y="1000" width="216" height="130"/>
+<text x="540.0" y="1253" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#fff">Sign-off or address</text>
+<text x="80" y="451" font-family="Instrument Serif" font-size="180" fill="#fff">Name</text>
+<text x="521" y="451" font-family="Instrument Serif" font-size="180" fill="#fff">evening</text>
+<text x="80" y="631" font-family="Instrument Serif" font-size="180" fill="#fff">Word</text>
+<text x="540" y="811" font-family="Instrument Serif" font-size="180" fill="#fff">Word</text>
+</svg>

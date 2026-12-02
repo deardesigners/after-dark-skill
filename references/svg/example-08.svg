@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<rect width="100%" height="100%" fill="#3a3633"/>
+<g stroke="#e0402f" stroke-width="1" fill="none" opacity="0.5"><line x1="80" y1="0" x2="80" y2="1920"/><line x1="1000" y1="0" x2="1000" y2="1920"/><line x1="540" y1="0" x2="540" y2="1920"/></g>
+<text x="742" y="762" font-family="Instrument Serif" font-size="240" fill="#fff">Sip</text>
+<text x="80" y="1002" font-family="Instrument Serif" font-size="240" fill="#fff">Paint &amp;</text>
+<text x="80" y="1159" font-family="Instrument Serif" font-size="100" fill="#fff">Wednesday,</text>
+<text x="641" y="1159" font-family="Instrument Serif" font-size="100" fill="#fff">December,</text>
+<text x="540" y="1269" font-family="Instrument Serif" font-size="100" fill="#fff">2</text>
+<text x="80" y="1379" font-family="Instrument Serif" font-size="100" fill="#fff">from</text>
+<text x="821" y="1379" font-family="Instrument Serif" font-size="100" fill="#fff">19:00</text>
+<image href="../../assets/short-logo/short-logo-white-stand.png" x="693" y="1550" width="216" height="130"/>
+<text x="540.0" y="1823" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#fff">€25, materials included</text>
+</svg>

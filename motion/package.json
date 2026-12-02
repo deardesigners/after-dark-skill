@@ -1,0 +1,8 @@
+{
+  "name": "after-dark-motion",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

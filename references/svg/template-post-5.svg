@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<rect width="100%" height="100%" fill="#2b2926"/>
+<g stroke="#e0402f" stroke-width="1" fill="none" opacity="0.5"><line x1="80" y1="0" x2="80" y2="1350"/><line x1="1000" y1="0" x2="1000" y2="1350"/><line x1="540" y1="0" x2="540" y2="1350"/></g>
+<text x="80" y="249" font-family="Instrument Serif" font-size="100" fill="#fff">Weekday,</text>
+<text x="752" y="249" font-family="Instrument Serif" font-size="100" fill="#fff">Month,</text>
+<text x="540" y="359" font-family="Instrument Serif" font-size="100" fill="#fff">0</text>
+<text x="80" y="469" font-family="Instrument Serif" font-size="100" fill="#fff">from</text>
+<text x="794" y="469" font-family="Instrument Serif" font-size="100" fill="#fff">00:00</text>
+<text x="80" y="722" font-family="Instrument Serif" font-size="240" fill="#fff">Word</text>
+<text x="574" y="722" font-family="Instrument Serif" font-size="240" fill="#fff">Word</text>
+<image href="../../assets/short-logo/short-logo-white-stand.png" x="579" y="1040" width="216" height="130"/>
+<text x="80" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">small line</text>
+<text x="479" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">small line</text>
+<text x="878" y="1260" font-family="CoFo Gothic, Inter, sans-serif" font-size="28" fill="#fff">small line</text>
+</svg>
