@@ -60,6 +60,7 @@ Measured on a frame 1080 px wide (post 1080 × 1350, story 1080 × 1920). Figma 
 - **Spaced line, sans** (CoFo Gothic, 28 px on a 1080 frame): one line cut into **three pieces**, stretched margin to margin with equal gaps, along the foot or across the middle. Example: `One long table          one guest baker          thirty seats`. See "The spaced line" below.
 - **Serif line** (Instrument Serif, 46 px, style `AD/Post · Sign-off 46`): one short phrase **centred** at the foot. Examples: `Via Ezio 21`, `by reservation`, `25 materials included`, `bring a record · Via Ezio 21`.
 Never two pieces pushed to the two edges (`By reservation ........ Via Ezio 21`): the foot splits in half and the piece looks scattered. Never mix the two levels in one line.
+**The address is never a piece of the spaced line.** Via Ezio 21 is always the serif line, centred. A phrase about the evening (Raclette by candlelight) is a separate thing: join it to the address in the one centred serif line (`Raclette by candlelight · Via Ezio 21`), or set it as a three-piece spaced sans line across the middle and keep the address alone at the foot.
 
 **Grid.** Six columns between the 80 px margins; 12 rows on a post, 16 on a story. Words and the logo move along the columns; only the day number moves freely along its line.
 
