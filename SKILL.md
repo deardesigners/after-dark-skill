@@ -64,6 +64,8 @@ Inside this skill:
 - `fonts/Instrument-Serif/` the display face (OFL)
 - `scripts/ad_blur.py` the background; `motion/` the animation engine
 
+This skill lives at https://github.com/deardesigners/after-dark-skill. When the person says "update the after-dark skill", run `git pull` in `~/.claude/skills/after-dark` and tell them to start a new session.
+
 CoFo Gothic (small running text) is licensed to the café and is not included. If it is not installed, set the small line in the serif sign-off instead and say so.
 
 The examples library (finished posts) is in the Figma file, page "After Dark · kit", section 4; the designer's full kit is at https://www.dropbox.com/scl/fo/9m9yuva3ajiyfnk3lkdc6/ANah0d8t_Ciyb80u-hEdLCs?rlkey=vyb77xch61g3synhtggc0dbtd&dl=0 but you do not need it to work.
