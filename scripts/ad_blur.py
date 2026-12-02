@@ -1,9 +1,13 @@
 """After Dark blur: a photo of the café turned into the soft, grainy ground of a post.
 
     python3 ad_blur.py photo.jpg [out.jpg] [--size post|story] [--blur 0.7] [--grain 1.0]
+                       [--focus 0.55,0.45 --at 0.5,0.48 --zoom 1.3]
 
 Needs Python 3 and Pillow (pip install pillow). Nothing else.
-- crops the photo to 4:5 (post, 1080 x 1350) or 9:16 (story, 1080 x 1920) from the centre
+- crops the photo to 4:5 (post, 1080 x 1350) or 9:16 (story, 1080 x 1920), from the centre by default
+--focus fx,fy  the main object in the photo, as fractions of its width and height (0..1)
+--at ax,ay     where that object should land in the frame, fractions (default 0.5,0.5): the gap in the layout
+--zoom z       crop tighter (1.0 = fill the frame, 1.5 = 1.5x closer)
 - blurs it hard, a little more sideways than up and down, so only light and colour remain
 - lifts colour slightly, then lays a fine monochrome film grain over it
 --style soft   (default) the soft blur of the Thanksgiving posts
@@ -13,12 +17,16 @@ Needs Python 3 and Pillow (pip install pillow). Nothing else.
 import sys, random
 from PIL import Image, ImageFilter, ImageEnhance, ImageChops
 
-def ad_blur(src, out=None, size='post', blur=0.7, grain=1.0, seed=7, style='soft'):
+def ad_blur(src, out=None, size='post', blur=0.7, grain=1.0, seed=7, style='soft', focus=None, at=(0.5, 0.5), zoom=1.0):
     W, H = (1080, 1350) if size == 'post' else (1080, 1920)
     im = Image.open(src).convert('RGB')
-    s = max(W / im.width, H / im.height)
+    s = max(W / im.width, H / im.height) * max(1.0, zoom)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-    l, t = (im.width - W) // 2, (im.height - H) // 2
+    if focus:
+        l = round(focus[0] * im.width - at[0] * W); t = round(focus[1] * im.height - at[1] * H)
+        l = min(max(l, 0), im.width - W); t = min(max(t, 0), im.height - H)
+    else:
+        l, t = (im.width - W) // 2, (im.height - H) // 2
     im = im.crop((l, t, l + W, t + H))
     if style == 'streak':
         # motion smear: lights pulled into long horizontal streaks (the "Book your Holiday Party" look)
@@ -52,4 +60,6 @@ if __name__ == '__main__':
             kw[a[2:]] = argv[i + 1]
             if argv[i + 1] in args: args.remove(argv[i + 1])
     print(ad_blur(args[0], args[1] if len(args) > 1 else None, kw.get('size', 'post'),
-                  float(kw.get('blur', 0.7)), float(kw.get('grain', 1)), style=kw.get('style', 'soft')))
+                  float(kw.get('blur', 0.7)), float(kw.get('grain', 1)), style=kw.get('style', 'soft'),
+                  focus=tuple(map(float, kw['focus'].split(','))) if 'focus' in kw else None,
+                  at=tuple(map(float, kw.get('at', '0.5,0.5').split(','))), zoom=float(kw.get('zoom', 1))))

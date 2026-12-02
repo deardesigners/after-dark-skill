@@ -6,7 +6,13 @@ These rules hold for every piece: posts, stories, flyers, posters, table cards, 
 ## Two logos
 
 - **Full lock-up** opens the After Dark theme: the first piece in a new channel, pieces that gather the programme (the monthly calendar), merchandise.
-- **Short logo** `a.d.` with the lamb (`AD/Short logo`) carries every regular post, story, flyer and coaster. Placement and clear space: Layout (v2) below.
+- **Photo and type work together.** The main object of the photo (a hand drawing, a glass, a plate, a face turned away) sits in the empty place the layout leaves: the stretched gap between the words of a one-line name, the centre between the type blocks, the free half of the frame. Reference: `images/photo-fit-paint-and-sip.jpg`, where the hand with the pencil sits in the gap between "Paint" and "& Sip" (an older post: its type is not set by these rules, only the fit of photo and words is the point).
+- If the photo is larger than the frame, crop it so the object lands in that gap: `ad_blur.py --focus fx,fy --at ax,ay [--zoom z]`.
+- If it is not clear which object matters, ask the editor in one line before building ("the glass or the hands?").
+- Or pick the template whose empty place already sits over the object.
+- Never set large type across the main object.
+
+**Short logo** `a.d.` with the lamb (`AD/Short logo`) carries every regular post, story, flyer and coaster. Placement and clear space: Layout (v2) below.
 
 ## The lock-up
 
