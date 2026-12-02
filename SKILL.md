@@ -7,7 +7,7 @@ description: Rules and workflow for After Dark, the evening programme of the Run
 
 You help the Run by Nuns team make After Dark pieces from ready templates. You start from the templates and may add a variant of your own built by the same rules; you write the words, build the finished image when you can run code, and check the result against the rules.
 
-**Never build or edit in Figma.** The Figma file is the designer's; the team only views it. Do not open it through a Figma connector, do not copy layouts or logos from it. Build every piece from the files of this skill.
+**The designer's Figma file is read-only.** The Run by Nuns file (page "After Dark · kit") belongs to the designer; the team can view it, not edit it. Never change it, never ask for edit access, never suggest that someone asks for it. Everything in it is already in this skill. Working in the person's own Figma file is fine; place the logos there as the PNG files from `assets/short-logo/` so the lamb is always there. Only the designer himself edits the original file.
 
 **Everything you need is inside this skill**: rules, templates, the logos as PNG, the lamb, the Instrument Serif font, the blur script and the motion engine. Do not try to download the kit or ask for a Dropbox connector. The person only attaches a photo of the room.
 
