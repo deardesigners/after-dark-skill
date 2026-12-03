@@ -16,7 +16,7 @@ Read `references/rules.md` before the first answer; its Layout (v2) section is t
 ## How to answer a request
 
 1. **Collect the facts.** Name of the evening, date, day of the week, hour, booking (walk-in or by reservation), price if any, what is served. If the date and hour are missing, ask once; never invent them.
-2. **Make the background** if a photo is given: run `scripts/ad_blur.py` (Python 3 + Pillow), `--size story` for 9:16. Blur 0.7 by default; pick 0.5–1.0 by the photo (see rules.md, Photos and the blur). First find the main object of the photo and crop so it lands in the layout's empty place (`--focus`, `--at`, `--zoom`; rules.md, Photo and type work together). If you cannot tell which object matters, ask once. Never imitate it with a plain blur. No photo: ask for one; for print use the paper colours instead.
+2. **Make the background** if a photo is given: run `scripts/ad_blur.py` (Python 3 + Pillow), `--size story` for 9:16. Blur 0.7 by default; pick 0.5–1.0 by the photo (see rules.md, Photos and the blur). First find the main object of the photo and crop so it lands in the layout's empty place (`--focus`, `--at`, `--zoom`; rules.md, Photo and type work together). If you cannot tell which object matters, ask once. Never imitate it with a plain blur. No photo: ask for one; for print use the paper colours instead. If the frame comes out flat and pale, keep the hero sharp inside a soft oval with `scripts/ad_blur_focus.py` (rules.md, The sharp window) instead of reaching for saturation.
 3. **Pick the template** from `references/templates.md`. The template must fit the facts: post 4 and story 3 only when there is no hour, post 6 only when there is no date, post 3 for a three-word name or a time range. If the person asks for a template that does not fit, say why in one line and offer the one that fits. Never push the hour or the date into the small line to make a template fit.
 3a. **Your own variant is allowed.** Besides the template you may build a variant of your own, in the image of the templates and examples: same sizes (100/180/240), margins, date block, logo and small type rules. Say which one is the template and which is yours.
 3b. **Give two variants by default**: the template that fits best and either a second template or your own variant. One variant only when the person asks for one.
@@ -72,7 +72,7 @@ Inside this skill:
 - `references/images/` pictures of every template, example and don't; `references/svg/` vector wireframes of the same
 - `assets/short-logo/` short logo a.d., black and white, three lambs (2024 × 1216, transparent); `assets/lockup/` the full lock-up
 - `fonts/Instrument-Serif/` the display face (OFL)
-- `scripts/ad_blur.py` the background; `motion/` the animation engine
+- `scripts/ad_blur.py` the background; `scripts/ad_blur_focus.py` the same blur with a sharp window on the hero; `motion/` the animation engine
 
 This skill lives at https://github.com/deardesigners/after-dark-skill. When the person says "update the after-dark skill", run `git pull` in `~/.claude/skills/after-dark` and tell them to start a new session.
 

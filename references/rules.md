@@ -48,6 +48,15 @@ Measured on a frame 1080 px wide (post 1080 × 1350, story 1080 × 1920). Figma 
 - Between blocks (name and date block): from the baseline of the upper block to the cap top of the lower one, about 80 px. The blocks are stitched: no empty line between them.
 - Inside the date block: baseline to baseline 110 px (size 100, leading 110 %).
 
+**Placing type by its baseline.** Tools position a text box by its top, the kit
+positions type by its baseline. For Instrument Serif the two differ by
+`leading / 2 + 0.339 × size`, so `box top = baseline − (leading / 2 + 0.339 × size)`;
+the cap top sits `0.7167 × size` above the baseline. The same arithmetic works in
+Figma, in Pillow and in HTML, and it is how `layouts.json` was measured. A
+common fault in a layout someone has edited by hand: the size was changed and
+the leading left behind — 240 type on a 180 leading. Fix the leading first, then
+re-place by baseline, and the words barely move.
+
 **Sizes.** Three only: 100 for the date block; 240 for the name when it fits the width, otherwise 180. A piece with only the day number and the name is set all in 180. Never scale type to fit a line, never mix sizes inside one phrase.
 
 **Name of the evening** (`AD/Name`):
@@ -74,6 +83,13 @@ Never two pieces pushed to the two edges (`By reservation ........ Via Ezio 21`)
 
 **Everything else.** Photos go through the After Dark blur (see below). On a photo everything is white. Print: one colour, black, on coloured paper: red `#E04A32`, paper white `#F2F0EB`, yellow `#F2CF5B`, grey `#C4C2BD`. No photos in print. No drop shadows, no outlines, no extra graphics.
 
+**Printing on the coloured stock.** The paper colours above are the sheet, not a
+fill to print. When the piece goes on that stock, the artwork carries no
+background at all: black ink only, and every pale area inside a drawing stays
+unprinted. There is no white ink — a white shape on cream paper prints as a
+bright patch, which reads as a mistake. Keep a printed background only when the
+piece goes on plain white paper, and say which of the two the file is for.
+
 ## The spaced line
 
 A second level of type: one short line in CoFo Gothic, cut into phrases and spread across the whole width, across the middle or along the foot of the piece. Equal gaps between phrases, no full stop at the end. One thought per line, never a list of facts.
@@ -88,6 +104,22 @@ Example: `Bread from the oven          wine by the glass          until late`
 - Place the result in the template as it is. No Figma blur or noise on top.
 - The photo stays still: no warp, no drift, no zoom.
 - Other treatments (smear, zoom, fluted glass, pixel) only after asking the designer.
+
+## The sharp window
+
+One blur for the whole frame can leave a picture looking pale and flat: with no
+sharp detail the eye has nothing to hold on to, and people read that as weak
+colour even when the colour is right. The cure is not more saturation.
+
+Keep a soft-edged oval of detail on the hero — the drip, the glass, the hands —
+and smear everything around it. `scripts/ad_blur_focus.py`: ground `--blur 0.8`,
+window `--sharp 0.16`, `--window cx,cy,rx,ry` on the object, `--feather 190`.
+Colour and grain go over the whole frame afterwards, so it stays one image and
+not a cut-out. Put the window on the same spot the crop puts the object.
+
+A still and the piece it belongs to must carry the same treatment. If the video
+settles into the window blur, the static post cannot sit on a uniform one: side
+by side the still looks washed out.
 
 ## Motion
 
@@ -112,3 +144,22 @@ Example: `Bread from the oven          wine by the glass          until late`
 | Instagram post | 1080 × 1350 px (4:5) |
 | Instagram story / reel cover | 1080 × 1920 px (9:16) |
 | Flyer, poster, table card, menu card | A6, 105 × 148 mm, PDF for print |
+
+## The print file
+
+A6 is a sheet of A4 folded twice, so four flyers come off one A4.
+
+Build the PDF on a page larger than the piece: trim 105 × 148 mm centred on a
+125 × 168 mm page, 3 mm bleed, crop marks 8 mm long and 0.25 pt, set 3 mm off
+the trim. Bleed only matters when ink reaches the edge; with no printed
+background nothing bleeds, but the marks still tell the guillotine where to cut.
+
+Keep the type live: embed Instrument Serif rather than outlining it, and take
+the drawing out of Figma as vector (`exportAsync({format:'SVG_STRING'})`), not
+as a picture. An HTML page printed by headless Chrome gives all of this —
+`@page { size: 125mm 168mm; margin: 0 }`, positions in mm, then
+`--headless --print-to-pdf --no-pdf-header-footer`.
+
+Two things such a file does not have, and the person should hear it: it is RGB,
+and it carries no TrimBox or BleedBox, only drawn marks. Both are fine for an
+office printer and both need fixing for a print house.

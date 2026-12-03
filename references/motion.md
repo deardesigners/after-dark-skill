@@ -52,11 +52,63 @@ The lamb turns at 24 frames per second (121 frames, `motion/assets/lamb/`).
 | Grain | film grain jumps 12 times a second |
 | Stories (9:16) | the photo comes into focus in one slow ease (0.2–3.0 s), holds about a second, eases back out |
 
+## A clip from one photograph
+
+The engine animates words. A piece can also be built the other way round: the
+words stand still and only the photograph lives. It suits a story or a reel,
+and it is the simplest animated piece there is.
+
+- The frame opens fully smeared and settles into the After Dark still — the
+  ground at 0.8 with the window on the hero at 0.16, grain throughout. It does
+  **not** resolve into the untouched photograph: that throws the device away and
+  the last frame no longer matches the static post.
+- Ease the focus over about two thirds of the clip, then hold on the settled
+  frame so people can read.
+- Grain stays. Early on it is the heaviest thing in the frame; it is part of the
+  look, not noise to clean off.
+- Keep the photograph still. A zoom, even 106 % to 100 %, reads as a camera
+  move and people notice it before they notice anything else.
+- The last frame of the clip and the static piece should be the same file. Cut
+  the still out of the render rather than making it twice.
+
+## Motion in the photograph itself
+
+Rule 6 says the photograph only changes focus. Making the subject move — melting
+cheese, steam, a poured drink — means generating it, and that is a departure
+from the kit. Ask the designer, and if the answer is yes:
+
+1. Generate from the **original** photograph, not from a blurred one, with a
+   locked-off camera in the prompt and camera movement in the negative prompt.
+2. Check that the generation really is still: compare the first and last frames
+   and look for the best alignment. Anything but zero means the model panned.
+3. Put the generated frames through our own treatment — crop, focus ramp, grain,
+   colour. The motion is borrowed; the look stays ours.
+4. Cut it where the subject stops behaving. Melting cheese reads as cheese for
+   about two seconds, then it flows like water.
+
+To make a short clip longer, do not stretch frames or drop the rate. Compute
+intermediate frames along the motion and keep 24 fps:
+`minterpolate=fps=36:mi_mode=mci:mc_mode=aobmc:me_mode=bidir`. Check the result
+where the movement is fastest — that is where ghosting shows first.
+
 ## Lengths and files
 
 - Post 4:5: render at 1520 × 1900, deliver 1080 × 1350, 30 fps, H.264, crf 21. Loop 4.5–6 s.
 - Story 9:16: 1080 × 1920, loop 6 s.
 - References: `examples/motion/*.mp4`.
+
+Handing a file to the café for Instagram:
+- H.264 high profile, yuv420p, `-movflags +faststart`, and a silent AAC track —
+  Instagram is unreliable with a video that has no audio at all.
+- Grain costs a lot of bitrate: the same clip is two to three times heavier than
+  a clean one. Say so rather than compressing the grain away.
+- Figma takes an animated GIF as a fill, so a loop can sit in the file next to
+  the stills, but only under 10 MB — about 430 px wide at 12 fps. Figma's own
+  image export renders such a frame blank; it plays on the canvas and in
+  presentation. Say that too, or it looks broken.
+- A story sits under Instagram's furniture: keep the last line off the bottom.
+  A baseline at 1700 of 1920 is safe; 1840, which the margin rule allows, goes
+  under the message bar.
 
 ## Making a new animated piece
 
